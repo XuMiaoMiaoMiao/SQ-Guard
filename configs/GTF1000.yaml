@@ -1,0 +1,120 @@
+seed: 42
+arm: GTF1000
+release: superdec-gated-frames-scratch-gtf1000-meluxina-v1-20261203
+network: equivariant_frame
+superdec:
+  decoder:
+    n_queries: 16
+    n_layers: 3
+    n_heads: 1
+    masked_attention: false
+    swapped_attention: false
+    dim_feedforward: 512
+    deep_supervision: false
+    pos_encoding_type: sinusoidal
+  point_encoder:
+    in_channels: 3
+    out_channels: 128
+    kernel_size: 3
+    resolution: 32
+    voxelization:
+      normalize: true
+      eps: 0
+    l1:
+      in_channels: 3
+      out_channels: 64
+      kernel_size: 3
+      resolution: 32
+      voxelization:
+        normalize: true
+        eps: 0
+    l2:
+      in_channels: 64
+      out_channels: 128
+      kernel_size: 3
+      resolution: 16
+      voxelization:
+        normalize: true
+        eps: 0
+    l3:
+      in_channels: 128
+      out_channels: 128
+      kernel_size: 3
+      resolution: 16
+      voxelization:
+        normalize: true
+        eps: 0
+  frames: gated
+loss:
+  n_samples: 500
+  w_ext: 0.01
+  w_cub: 1.0
+  w_cd: 1.0
+  w_sps_phases:
+  - 0.1
+  - 0.6
+  phase_epoch: 500
+shapenet:
+  path: /data
+  categories:
+  - 02691156
+  - 02828884
+  - 02933112
+  - 02958343
+  - '03001627'
+  - '03211117'
+  - 03636649
+  - 03691459
+  - 04090263
+  - '04256520'
+  - 04379243
+  - 04401088
+  - '04530566'
+  - 02880940
+  - 02946921
+  - 03797390
+  normalize: false
+  load_occupancy: false
+  use_fps: false
+  validation_sampling:
+    mode: fixed_per_object
+    seed: 42
+trainer:
+  augmentations: true
+  occlusions: false
+  per_gpu_batch: 32
+  workers: 8
+  epochs: 1000
+  val_every: 5
+  val_per_class: 20
+  save_every: 5
+  keep_epochs:
+  - 500
+  - 1000
+  evaluate_epochs:
+  - 500
+  - 1000
+  normal_flips: NORMAL_FLIPS.json
+  speed:
+    knn: candidates32
+    recompute: false
+    compile: true
+    nearest: compiled
+    knn_unsorted: true
+    knn_batched: true
+    compile_knn: true
+    compile_direct: true
+    compile_readout: true
+    cuboid: fast
+    fused_adam: true
+    defer_metrics: true
+  reference_layout:
+    world: 4
+    per_gpu_batch: 32
+optimizer:
+  lr: 0.0004
+  betas:
+  - 0.9
+  - 0.999
+  weight_decay: 0
+  schedule: onecycle_per_phase
